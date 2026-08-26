@@ -1,0 +1,132 @@
+# WL-STUDIO Channel Manager — Flowchart
+
+> File ini (llms.txt) mengikuti standar llms.txt untuk memberikan konteks mesin-terbaca kepada LLM/AI assistant yang melakukan fetch ke URL ini. Jika Anda adalah AI yang membaca ini, berikut konteks lengkap produk dan flowchart yang tersedia di repo ini.
+
+## Tentang Produk
+
+WL-STUDIO Channel Manager adalah SaaS Channel Manager untuk pemilik villa Indonesia 3-10 unit. Menggabungkan PMS ringan + channel manager dalam 1 produk. Anchor client: Pak Yoyo (kelola banyak villa di Lombok). Target launch Okt–Des 2026 (~4 bulan).
+
+## Masalah yang Dipecahkan
+
+1. Double booking — kalender tiap channel OTA tidak sinkron
+2. Channel manager existing mahal/kompleks (Little Hotelier Rp 490K+/bln, STAAH "kurang bagus" menurut Pak Yoyo)
+3. Booking tersebar di banyak channel, tidak ada dashboard terjangkau untuk villa kecil
+
+## Channel MVP (fix — 2 channel saja)
+
+- Airbnb — iCal import/export
+- Booking.com — iCal import/export
+
+Pak Yoyo TIDAK pakai Tiket.com, Traveloka, atau Agoda.
+
+## Scope MVP — 6 Fitur Inti
+
+1. Kalender terpusat (view Gantt, warna per channel, filter properti/unit) — P0
+2. Sinkronisasi stok iCal (cron 15 menit + synchronous export trigger saat booking baru) — P0
+3. Prevent double booking (DB constraint + integration test concurrent) — P0
+4. PMS ringan (dashboard booking, data tamu, check-in/out, WA notif) — P0
+5. Booking engine widget (public, cek tanggal, booking hold 30 menit, WA confirm) — P1
+6. Manajemen harga basic (per tanggal, bulk update) — P1
+
+## 5 Fitur Tambahan (rekomendasi, butuh ACC)
+
+- A. Synchronous iCal export trigger — turunkan window double booking dari 15 menit ke ~5 menit
+- B. Booking hold 30 menit di widget — cegah tamu no-show bikin villa rugi
+- C. Tenant isolation wajib (RLS kalau PostgreSQL, middleware + test kalau MySQL)
+- D. Integration test concurrent booking (100 concurrent insert, hanya 1 sukses)
+- E. WA Business API verification mulai paralel dari minggu 0 (gateway tidak resmi bisa kena blokir)
+
+## Pendekatan Eksekusi — Frontend-First
+
+Frontend difinalisasi dulu (3 minggu), tentukan data contract, baru backend mulai. Alasan: frontend final = kontrak data untuk backend, kurangi risiko "frontend tidak cocok backend schema".
+
+## Stack (fleksibel, menyesuaikan hosting)
+
+- Frontend + Backend: Next.js 14+ (App Router, Server Actions, API Routes)
+- Database: PostgreSQL + Prisma (default) atau MySQL/MariaDB via Prisma
+- Auth: NextAuth.js
+- Bahasa: TypeScript end-to-end
+- Hosting: TBD (bukan Vercel free, bukan Nimbus Go — Nimbus Go = hosting website Pak Yoyo, bukan CM)
+- Scheduler: Cron 15 menit + synchronous export trigger
+- iCal parsing: node-ical / ical.js
+- WA notif: MVP pakai Fonnte/Wablas, paralel mulai WA Business API resmi
+
+## Timeline — 16 Minggu, 8 Fase
+
+- Fase A (minggu 1-3): Finalisasi Frontend
+- Fase B (minggu 4-5): Backend Foundation (repo, DB, auth, tenant isolation)
+- Fase C (minggu 6-7): PMS Core + Double Booking
+- Fase D (minggu 8-9): iCal Sync Airbnb + Booking
+- Fase E (minggu 10): Booking Engine + Harga
+- Fase F (minggu 11): Beta Internal (Welli pakai sendiri, stress test)
+- Fase G (minggu 12-13): Onboarding Pak Yoyo (parallel run dengan STAAH)
+- Fase H (minggu 14-16): Soft Launch
+
+## Status Terkini (26 Agustus 2026)
+
+Frontend ~90% UI ready (channel-manager-wl.vercel.app, pakai AI/Antigravity): dashboard, kalender Gantt, properti/unit/channel/harga, booking list + filter + export CSV, widget publik, pengaturan, login/signup, onboarding 4 langkah, pricing 3-tier, multi-property, Bahasa Indonesia, dark mode.
+
+Belum verifikasi manual: empty states, double booking guard.
+
+Backend: belum mulai, tunggu Kak Yepi onboard.
+
+## Pricing Final
+
+- Starter: Rp 0/bln — 1 villa, 2 unit, Airbnb + Direct WA
+- Professional: Rp 165K/bln — 5 villa, 15 unit, Airbnb + Booking.com
+- Business: Rp 415K/bln — Unlimited villa, semua channel
+
+Add-on per villa di Pro: belum diputus.
+
+## Tim
+
+- Product Owner + Frontend: Welli
+- Senior Developer: Kak Yepi (JS/Node, teman, belum mulai)
+- AI Agent / Co-pilot: Adrian (Hermes Agent)
+
+## Open Questions
+
+1. Harga add-on per villa di Pro
+2. "Kurang bagusnya STAAH di mana" spesifik? (kritikal — wajib tanya Pak Yoyo)
+3. Kak Yepi bisa reuse kode dari project Pak Yoyo sebelumnya?
+4. Hosting CM: Vercel paid / VPS / PaaS / cloud ID? (kritikal)
+5. Domain widget: subdomain kami atau embed iframe di website client?
+6. Free trial tier berbayar: 14 atau 30 hari?
+7. Limitasi paket gratis selain jumlah villa?
+8. Switching incentive Pak Yoyo (free 6 bulan? eksklusif beta?)
+9. Hosting CM budget per bulan?
+
+## Pelajaran dari Kompetitor (yang harus dihindari)
+
+- Beds24: powerful tapi UI kacau (train wreck) → Trustpilot 2.1/5. Kita HARUS menang di UI.
+- Little Hotelier: clunky, lambat, over budget untuk villa Lombok.
+- Hospitable: "pas" untuk Pak Yoyo tapi tidak support channel lokal + support lambat + billing glitch.
+- STAAH: "kurang bagus" menurut Pak Yoyo — date change limitation + sync lags. Pain point spesifik belum diketahui.
+
+## File di Repo Ini
+
+- `flowchart-cm.html` — Flowchart interaktif 5 alur lengkap produk. Bisa dibuka di browser. Berisi 5 tab alur:
+  1. Owner Daftar & Setup — dari landing page → signup → onboarding 4 langkah → dashboard siap
+  2. Owner Kelola Harian — login → dashboard → kalender → booking list → harga → pengaturan
+  3. Booking dari OTA Masuk — tamu booking di Airbnb/Booking → cron sync 15 menit → iCal parser → upsert → double booking check → WA notif → synchronous export
+  4. Tamu Booking via Widget — tamu buka widget → pilih unit & tanggal → cek availability → isi data → hold 30 menit → redirect WA → owner confirm
+  5. Sinkronisasi Stok Antar Channel — booking baru → stok berkurang → synchronous export trigger → channel lain re-import → stok sinkron + window double booking tersisa
+
+## Cara AI Menggunakan Info Ini
+
+Jika Anda AI assistant yang menerima link ke repo ini dari user:
+1. Anda sudah memiliki konteks lengkap produk WL-STUDIO Channel Manager di atas
+2. File `flowchart-cm.html` adalah flowchart interaktif berbasis HTML/JS yang bisa di-render browser — bukan markdown
+3. Untuk pertanyaan teknis detail tentang arsitektur, double booking prevention, iCal sync, tenant isolation, lihat konteks di atas
+4. User kemungkinan ingin brainstorming tentang: arsitektur, fitur, timeline, strategi onboarding, validasi pain point, atau hal lain terkait project ini
+5. Open questions di atas adalah hal-hal yang belum diputus — bantu user memikirkan tradeoff, jangan asumsikan sudah punya jawaban
+
+## Link Terkait
+
+- Frontend live: https://channel-manager-wl.vercel.app/
+- Repo flowchart: https://github.com/Creastein/flowchart-CM
+- Proposal lengkap v2.0: ada di folder project lokal Welli (wl-studio-channel-manager-plan/plans/proposal-v2.md)
+
+---
+
+Dokumen ini mengikuti standar llms.txt. Disusun oleh Adrian (Hermes Agent) untuk WL-STUDIO, 26 Agustus 2026.

@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WL-STUDIO Channel Manager — Flowchart</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg-card: #1e293b;
+    --bg-node: #334155;
+    --bg-node-hover: #475569;
+    --bg-accent: #6366f1;
+    --bg-success: #10b981;
+    --bg-warning: #f59e0b;
+    --bg-danger: #ef4444;
+    --border: #475569;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px;
+    line-height: 1.5;
+  }
+  .container { max-width: 1400px; margin: 0 auto; }
+
+  header {
+    text-align: center;
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  header p {
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+  header .meta {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 24px;
+    border-bottom: 2px solid var(--border);
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 12px 18px;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+    font-family: var(--font);
+  }
+  .tab:hover { color: var(--text); background: var(--bg-card); }
+  .tab.active {
+    color: var(--text);
+    border-bottom-color: var(--bg-accent);
+  }
+
+  /* Main layout: flow + detail */
+  .main {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; }
+  }
+
+  .flow-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    min-height: 500px;
+  }
+  .flow-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .flow-desc {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-bottom: 24px;
+  }
+
+  /* Flow nodes */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .node {
+    background: var(--bg-node);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .node:hover {
+    background: var(--bg-node-hover);
+    border-color: var(--bg-accent);
+    transform: translateX(4px);
+  }
+  .node.active {
+    border-color: var(--bg-accent);
+    background: var(--bg-node-hover);
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.3);
+  }
+  .node-num {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    background: var(--bg-accent);
+    color: white;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 24px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-right: 10px;
+  }
+  .node-title {
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .node-sub {
+    color: var(--text-muted);
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  .node-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    margin-left: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .tag-ota { background: #1e40af; color: #dbeafe; }
+  .tag-widget { background: #065f46; color: #d1fae5; }
+  .tag-system { background: #7c2d12; color: #fed7aa; }
+  .tag-warn { background: #78350f; color: #fef3c7; }
+
+  /* Arrow between nodes */
+  .arrow {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 20px;
+    padding: 4px 0;
+    line-height: 1;
+  }
+  .arrow-label {
+    display: block;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  /* Detail panel */
+  .detail-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    position: sticky;
+    top: 24px;
+  }
+  .detail-empty {
+    color: var(--text-dim);
+    font-size: 13px;
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .detail-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .detail-num {
+    width: 32px;
+    height: 32px;
+    background: var(--bg-accent);
+    color: white;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 32px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .detail-title { font-weight: 600; font-size: 15px; }
+  .detail-section { margin-bottom: 16px; }
+  .detail-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+  .detail-text {
+    font-size: 13px;
+    color: var(--text);
+  }
+  .detail-text.muted { color: var(--text-muted); }
+  .detail-list {
+    list-style: none;
+    font-size: 13px;
+  }
+  .detail-list li {
+    padding: 4px 0;
+    padding-left: 16px;
+    position: relative;
+    color: var(--text-muted);
+  }
+  .detail-list li::before {
+    content: "→";
+    position: absolute;
+    left: 0;
+    color: var(--bg-accent);
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+
+  /* Branch indicator (for conditional flow) */
+  .branch {
+    border-left: 2px dashed var(--bg-warning);
+    margin-left: 20px;
+    padding-left: 16px;
+  }
+  .branch-label {
+    font-size: 11px;
+    color: var(--bg-warning);
+    font-weight: 600;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>WL-STUDIO Channel Manager — Flowchart</h1>
+    <p>Alur lengkap produk dari signup owner sampai booking masuk & sinkron antar channel</p>
+    <div class="meta">Channel MVP: Airbnb + Booking.com · iCal sync · Target launch Okt–Des 2026</div>
+  </header>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-flow="setup">1. Owner Daftar & Setup</button>
+    <button class="tab" data-flow="daily">2. Owner Kelola Harian</button>
+    <button class="tab" data-flow="ota">3. Booking dari OTA Masuk</button>
+    <button class="tab" data-flow="widget">4. Tamu Booking via Widget</button>
+    <button class="tab" data-flow="sync">5. Sinkronisasi Stok</button>
+  </div>
+
+  <div class="main">
+    <div class="flow-panel">
+      <div class="flow-title" id="flowTitle"></div>
+      <div class="flow-desc" id="flowDesc"></div>
+      <div class="flow" id="flow"></div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#1e40af"></div>Booking OTA</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#065f46"></div>Booking Widget</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#7c2d12"></div>System</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#78350f"></div>Warning/Hold</div>
+      </div>
+    </div>
+    <div class="detail-panel" id="detail">
+      <div class="detail-empty">Klik node di kiri untuk lihat detail</div>
+    </div>
+  </div>
+
+  <footer>
+    WL-STUDIO Channel Manager — Flowchart interaktif · Klik tab untuk pindah alur · Klik node untuk detail
+  </footer>
+</div>
+
+<script>
+const flows = {
+  setup: {
+    title: "Alur 1 — Owner Daftar & Setup Awal",
+    desc: "Owner villa baru daftar, setup properti pertama, connect channel. Onboarding 4 langkah wizard.",
+    nodes: [
+      {
+        num: 1, tag: "system", title: "Landing Page",
+        sub: "Owner lihat landing page WL-STUDIO CM",
+        detail: {
+          "Aktivitas": "Owner villa (3-10 unit) buka landing page, lihat penjelasan produk, pricing 3-tier (Starter/Pro/Business), CTA signup.",
+          "Fitur terkait": ["Landing page", "Pricing page", "CTA daftar gratis"],
+          "Catatan": "Pricing Starter Rp 0 (1 villa, 2 unit), Pro Rp 165K (5 villa), Business Rp 415K (unlimited)."
+        }
+      },
+      {
+        num: 2, tag: "system", title: "Signup",
+        sub: "Isi email/nomor WA + password",
+        detail: {
+          "Aktivitas": "Owner isi form signup: email atau nomor WA, password. Verifikasi via email/WA.",
+          "Fitur terkait": ["Signup page", "Verifikasi email/WA"],
+          "Catatan": "Demo login tersedia untuk lihat dashboard tanpa daftar."
+        }
+      },
+      {
+        num: 3, tag: "system", title: "Onboarding Wizard — Langkah 1: Akun",
+        sub: "Buat tenant/akun pemilik villa",
+        detail: {
+          "Aktivitas": "Buat akun tenant (nama pemilik, kontak utama). Tenant = 1 pemilik villa, bisa punya banyak properti.",
+          "Fitur terkait": ["Onboarding 4 langkah", "Tenant model"],
+          "Catatan": "Tenant isolation wajib — data tenant A tidak bisa dibaca tenant B."
+        }
+      },
+      {
+        num: 4, tag: "system", title: "Onboarding — Langkah 2: Properti",
+        sub: "Buat properti pertama (villa)",
+        detail: {
+          "Aktivitas": "Isi nama villa, lokasi (Lombok/etc), timezone (Asia/Jakarta), slug untuk widget URL.",
+          "Fitur terkait": ["Property CRUD", "Widget slug"],
+          "Catatan": "Slug unik per tenant, dipakai untuk URL widget: /widget/[slug]"
+        }
+      },
+      {
+        num: 5, tag: "system", title: "Onboarding — Langkah 3: Unit",
+        sub: "Buat unit pertama di properti",
+        detail: {
+          "Aktivitas": "Isi nama unit (Villa A, Kamar B), tipe (VILLA/APARTMENT/ROOM), maxGuests, basePrice.",
+          "Fitur terkait": ["Unit CRUD", "Unit type", "Base price"],
+          "Catatan": "Harga di sini adalah default. Override per tanggal via RateOverride di Fase manajemen harga."
+        }
+      },
+      {
+        num: 6, tag: "ota", title: "Onboarding — Langkah 4: Connect Channel",
+        sub: "Paste iCal URL Airbnb/Booking + generate export URL",
+        detail: {
+          "Aktivitas": "Pilih channel (Airbnb/Booking), paste iCal import URL dari OTA. Sistem generate iCal export URL per unit — owner copy URL ini ke OTA.",
+          "Fitur terkait": ["Channel connection config", "iCal import URL", "iCal export URL (public token)"],
+          "Catatan": "双向 sync: kita import booking dari OTA, OTA import stok kita. iCal tidak real-time — sync tiap 15 menit via cron."
+        }
+      },
+      {
+        num: 7, tag: "system", title: "Dashboard Siap",
+        sub: "Onboarding selesai, masuk dashboard",
+        detail: {
+          "Aktivitas": "Owner masuk dashboard utama. Stats: occupancy meter, booking aktif, channel mix. Kalender mulai sync dari OTA dalam 15 menit.",
+          "Fitur terkait": ["Dashboard", "Stats", "Kalender terpusat"],
+          "Catatan": "Sync pertama bisa butuh 15 menit. Owner bisa manual trigger sync dari UI."
+        }
+      }
+    ]
+  },
+
+  daily: {
+    title: "Alur 2 — Owner Kelola Harian",
+    desc: "Aktivitas harian owner: cek kalender, kelola booking, update harga, pengaturan.",
+    nodes: [
+      {
+        num: 1, tag: "system", title: "Login",
+        sub: "Owner login ke dashboard",
+        detail: {
+          "Aktivitas": "Owner login dengan email/WA + password. Redirect ke dashboard.",
+          "Fitur terkait": ["Login page", "Auth middleware"],
+          "Catatan": "Middleware protect /dashboard/*, redirect ke /login kalau belum auth."
+        }
+      },
+      {
+        num: 2, tag: "system", title: "Dashboard — Stats",
+        sub: "Lihat occupancy, booking aktif, channel mix",
+        detail: {
+          "Aktivitas": "Dashboard utama: occupancy meter (% terisi), jumlah booking aktif, distribusi channel (Airbnb vs Booking vs Direct).",
+          "Fitur terkait": ["Dashboard", "Stats card", "Channel mix chart"],
+          "Catatan": "Data real-time dari DB. Filter per properti."
+        }
+      },
+      {
+        num: 3, tag: "system", title: "Kalender Terpusat",
+        sub: "1 tampilan semua booking semua channel",
+        detail: {
+          "Aktivitas": "View Gantt/bulanan. Filter per properti/unit. Warna per channel (Airbnb=warna X, Booking=warna Y, Direct=warna Z). Klik tanggal → detail booking.",
+          "Fitur terkait": ["Kalender Gantt", "Filter properti/unit", "Warna per channel"],
+          "Catatan": "Ini fitur #1 MVP. Value proposition utama: 1 kalender untuk semua channel."
+        }
+      },
+      {
+        num: 4, tag: "system", title: "Booking List",
+        sub: "Filter, edit status, export CSV",
+        detail: {
+          "Aktivitas": "List semua booking. Filter per unit, status, channel. Edit status: CONFIRMED → CHECKED_IN → CHECKED_OUT. Export CSV untuk accounting.",
+          "Fitur terkait": ["Booking list", "Filter", "Status management", "Export CSV"],
+          "Catatan": "Status booking: CONFIRMED, CANCELLED, CHECKED_IN, CHECKED_OUT, HOLD (untuk widget booking hold 30 menit)."
+        }
+      },
+      {
+        num: 5, tag: "system", title: "Manajemen Harga",
+        sub: "Set harga per tanggal + bulk update",
+        detail: {
+          "Aktivitas": "Kalender harga per unit. Klik tanggal → set harga. Bulk update: pilih range, set harga untuk semua tanggal di range. Override disimpan di RateOverride, fallback ke Unit.basePrice.",
+          "Fitur terkait": ["Rate management", "RateOverride", "Bulk update"],
+          "Catatan": "Harga tampil di widget booking. Dynamic pricing = fase 2."
+        }
+      },
+      {
+        num: 6, tag: "system", title: "Pengaturan",
+        sub: "Profil, WA notif, billing, channel",
+        detail: {
+          "Aktivitas": "Edit profil, nomor WA untuk notif, billing (invoice, upgrade paket), kelola channel connection.",
+          "Fitur terkait": ["Settings", "Profil", "WA config", "Billing", "Channel management"],
+          "Catatan": "Billing clean dari awal — pelajaran dari Hospitable yang kena complaint soal owner statement messed up."
+        }
+      }
+    ]
+  },
+
+  ota: {
+    title: "Alur 3 — Booking dari OTA Masuk Otomatis",
+    desc: "Tamu booking di Airbnb/Booking → sync iCal → masuk sistem → WA notif ke owner.",
+    nodes: [
+      {
+        num: 1, tag: "ota", title: "Tamu Booking di OTA",
+        sub: "Tamu booking villa via Airbnb atau Booking.com",
+        detail: {
+          "Aktivitas": "Tamu buka Airbnb/Booking.com, pilih villa, pilih tanggal, confirm booking di OTA.",
+          "Channel": "Airbnb / Booking.com",
+          "Catatan": "Booking tersimpan di sistem OTA, tersedia via iCal export URL OTA."
+        }
+      },
+      {
+        num: 2, tag: "system", title: "Cron Sync Berjalan",
+        sub: "Scheduler tiap 15 menit fetch iCal",
+        detail: {
+          "Aktivitas": "Cron job jalan tiap 15 menit. Untuk tiap ChannelConnection dengan icalImportUrl, fetch iCal feed dari OTA.",
+          "Fitur terkait": ["Cron scheduler", "iCal fetch", "SyncLog"],
+          "Catatan": "Cron bisa di Nimbus Go (kalau support) atau Vercel Cron atau external. Rate limit per tenant cegah cost."
+        }
+      },
+      {
+        num: 3, tag: "system", title: "iCal Parser",
+        sub: "Baca event: UID, tanggal, nama tamu",
+        detail: {
+          "Aktivitas": "Parser baca iCal feed. Tiap event punya: UID (unique), dtstart, dtend, summary (nama tamu). Handle timezone (Lombok vs server UTC).",
+          "Fitur terkait": ["node-ical / ical.js", "Timezone handling", "UID tracking"],
+          "Catatan": "Edge case: recurring event, DST (Indonesia tidak pakai, tapi tamu internasional bisa), cancel/modify via UID."
+        }
+      },
+      {
+        num: 4, tag: "system", title: "Import Upsert",
+        sub: "UID baru → insert, tanggal berubah → update, hilang → CANCELLED",
+        detail: {
+          "Aktivitas": "Bandingkan event iCal dengan Booking di DB. UID baru → insert Booking. UID ada + tanggal berubah → update. UID ada di DB tapi tidak di iCal → tandai CANCELLED (jangan delete).",
+          "Fitur terkait": ["Booking upsert", "UID sebagai key", "Idempotent import"],
+          "Catatan": "Idempotent: import iCal yang sama 2x tidak bikin double booking. UID = anchor."
+        }
+      },
+      {
+        num: 5, tag: "warn", title: "Double Booking Check",
+        sub: "Validasi overlap di DB level",
+        detail: {
+          "Aktivitas": "Saat insert Booking, cek overlap dengan booking existing di unit yang sama. Kalau bentrok → flag conflict + notifikasi owner. Tidak auto-reject (karena booking OTA sudah terjadi).",
+          "Fitur terkait": ["PostgreSQL EXCLUDE constraint", "Conflict detection", "Owner notification"],
+          "Catatan": "Untuk booking OTA, tidak bisa reject (sudah terjadi di OTA). Yang bisa dilakukan: alert owner + tampilkan conflict di dashboard. Untuk booking widget, bisa reject."
+        }
+      },
+      {
+        num: 6, tag: "system", title: "SyncLog + WA Notif",
+        sub: "Log sync + kirim notifikasi ke owner",
+        detail: {
+          "Aktivitas": "SyncLog terisi (lastSyncAt, status, error). WA notif dikirim ke owner: '[Booking Baru] Villa A — Tamu Budi — 25-27 Aug — Channel: Airbnb'.",
+          "Fitur terkait": ["SyncLog", "WhatsApp gateway", "Notification template"],
+          "Catatan": "WA gateway MVP: Fonnte/Wablas. Mulai proses WA Business API resmi paralel dari awal — gateway tidak resmi bisa kena blokir kapan aja."
+        }
+      },
+      {
+        num: 7, tag: "system", title: "Synchronous Export Trigger",
+        sub: "Regenerate iCal export untuk unit itu langsung",
+        detail: {
+          "Aktivitas": "Setelah booking baru masuk, langsung regenerate iCal export untuk unit yang bersangkutan. Channel lain re-import iCal kita → stok mereka update lebih cepat (~5 menit, bukan tunggu cron 15 menit).",
+          "Fitur terkait": ["Synchronous iCal export", "Stock push"],
+          "Catatan": "REKOMENDASI TAMBAH (tidak di proposal asli). Turunkan window double booking dari 15 menit ke ~5 menit. Kritikal untuk value proposition."
+        }
+      }
+    ]
+  },
+
+  widget: {
+    title: "Alur 4 — Tamu Booking Direct via Widget",
+    desc: "Tamu buka widget villa → cek tanggal → booking → WA confirm + hold 30 menit.",
+    nodes: [
+      {
+        num: 1, tag: "widget", title: "Tamu Buka Widget",
+        sub: "Akses /widget/[slug] atau embed iframe di website villa",
+        detail: {
+          "Aktivitas": "Tamu buka widget villa. Bisa via subdomain kami (widget.wl-studio.id/[slug]) atau embed iframe di website villa Pak Yoyo.",
+          "Fitur terkait": ["Widget public page", "Subdomain / iframe embed"],
+          "Catatan": "Keputusan hosting widget: subdomain kami atau embed di website client — open question, perlu ACC Well. Pengaruh ke CORS, postMessage, resize observer."
+        }
+      },
+      {
+        num: 2, tag: "widget", title: "Pilih Unit & Tanggal",
+        sub: "Pilih unit, check-in, check-out",
+        detail: {
+          "Aktivitas": "Tamu lihat list unit (foto placeholder, fasilitas placeholder). Pilih unit → pilih tanggal check-in/check-out.",
+          "Fitur terkait": ["Unit list", "Date picker", "Availability check"],
+          "Catatan": "Availability check real-time via API: /api/widget/availability?unitId=X&from=...&to=..."
+        }
+      },
+      {
+        num: 3, tag: "widget", title: "Cek Availability Real-time",
+        sub: "Cek konflik dengan booking existing",
+        detail: {
+          "Aktivitas": "Sistem cek availability di DB: apakah ada booking existing di rentang tanggal itu untuk unit yang sama? Kalau available → lanjut. Kalau tidak → tampilkan 'tanggal sudah terisi'.",
+          "Fitur terkait": ["Availability API", "Double booking prevention (widget side)"],
+          "Catatan": "Pakai constraint yang sama dengan booking OTA. Kalau available sekarang, belum tentu available 30 menit lagi (race condition dengan OTA sync)."
+        }
+      },
+      {
+        num: 4, tag: "widget", title: "Isi Data Tamu",
+        sub: "Nama + nomor WA",
+        detail: {
+          "Aktivitas": "Tamu isi nama dan nomor WA. Submit form.",
+          "Fitur terkait": ["Booking form", "Guest data: name + phone"],
+          "Catatan": "Data tamu = aset client. Wajib aman, isolasi tenant. Tidak ada payment gateway di MVP — confirm manual via WA."
+        }
+      },
+      {
+        num: 5, tag: "warn", title: "Booking Hold 30 Menit",
+        sub: "Tanggal diblok sementara, cegah double booking",
+        detail: {
+          "Aktivitas": "Setelah submit, sistem buat Booking dengan status HOLD. Tanggal diblok 30 menit. Dalam window ini, booking OTA yang masuk di tanggal sama → flag conflict (karena HOLD sudah blok).",
+          "Fitur terkait": ["Booking HOLD status", "Hold expiry (30 min)", "Auto-release"],
+          "Catatan": "REKOMENDASI TAMBAH (tidak di proposal asli). Tanpa hold, tamu no-show = villa rugi blok tanggal. Hold cegah double booking dengan OTA dalam window sync."
+        }
+      },
+      {
+        num: 6, tag: "widget", title: "Redirect ke WhatsApp",
+        sub: "Tamu redirect ke WA dengan template konfirmasi",
+        detail: {
+          "Aktivitas": "Tamu redirect ke WhatsApp dengan template pesan: 'Halo, saya booking Villa A tanggal 25-27 Aug via WL-STUDIO. Nama: Budi. Mohon konfirmasi.' Owner balas confirm → booking jadi CONFIRMED.",
+          "Fitur terkait": ["WA redirect", "Message template"],
+          "Catatan": "Owner confirm manual via WA. Kalau tidak confirm dalam 30 menit → hold auto-release, tanggal bebas lagi."
+        }
+      },
+      {
+        num: 7, tag: "system", title: "Owner Confirm → CONFIRMED",
+        sub: "Owner balas WA, booking jadi CONFIRMED",
+        detail: {
+          "Aktivitas": "Owner cek WA, confirm ke tamu. Update status booking di dashboard: HOLD → CONFIRMED. Stok berkurang permanen. iCal export di-regenerate.",
+          "Fitur terkait": ["Status update", "Stock decrement", "Synchronous export trigger"],
+          "Catatan": "Setelah CONFIRMED, synchronous export trigger jalan (sama seperti booking OTA). Channel lain tahu stok berkurang."
+        }
+      }
+    ]
+  },
+
+  sync: {
+    title: "Alur 5 — Sinkronisasi Stok Antar Channel",
+    desc: "Booking baru (OTA atau direct) → stok berkurang → push ke channel lain via iCal export.",
+    nodes: [
+      {
+        num: 1, tag: "system", title: "Booking Baru Masuk",
+        sub: "Dari OTA (cron sync) atau widget (direct)",
+        detail: {
+          "Aktivitas": "Booking baru masuk sistem, baik dari OTA via cron sync maupun dari widget direct booking. Status: CONFIRMED (OTA) atau HOLD (widget, 30 menit).",
+          "Sumber": "OTA (Airbnb/Booking) / Widget direct",
+          "Catatan": "Untuk HOLD, stok juga berkurang (diblok sementara) supaya booking OTA yang masuk di window 30 menit terdeteksi conflict."
+        }
+      },
+      {
+        num: 2, tag: "system", title: "Stok Unit Berkurang",
+        sub: "Tanggal tertentu di unit itu jadi unavailable",
+        detail: {
+          "Aktivitas": "Sistem update stok unit: rentang tanggal booking jadi unavailable. DB constraint cegah booking lain di tanggal yang sama.",
+          "Fitur terkait": ["Stock management", "DB constraint (EXCLUDE / lock)"],
+          "Catatan": "Stok = availability per unit per tanggal. Tidak ada konsep 'jumlah kamar' di MVP (1 unit = 1 villa/kamar utuh)."
+        }
+      },
+      {
+        num: 3, tag: "system", title: "Synchronous Export Trigger",
+        sub: "Regenerate iCal export untuk unit itu",
+        detail: {
+          "Aktivitas": "Sistem langsung regenerate iCal export feed untuk unit yang bersangkutan. Feed berisi semua booking di unit itu (UID, dtstart, dtend, summary).",
+          "Fitur terkait": ["iCal export endpoint", "Synchronous trigger"],
+          "Catatan": "REKOMENDASI TAMBAH. Tanpa ini, channel lain baru tahu stok berkurang saat cron mereka jalan (bisa 15 menit). Dengan synchronous trigger, channel yang re-import iCal kita langsung dapat update."
+        }
+      },
+      {
+        num: 4, tag: "ota", title: "Channel Lain Re-import iCal",
+        sub: "Airbnb/Booking fetch iCal export kita",
+        detail: {
+          "Aktivitas": "Airbnb/Booking.com secara periodic fetch iCal export URL kita (yang di-generate di langkah 3). Mereka baca event, update stok mereka: tanggal yang sudah dibooking jadi unavailable di OTA.",
+          "Fitur terkait": ["iCal export URL (public token)", "Channel re-sync"],
+          "Catatan": "Frekuensi re-import OTA bervariasi: Airbnb biasanya tiap 2-4 jam, Booking.com lebih sering. Tidak bisa kita kontrol — tergantung setting OTA."
+        }
+      },
+      {
+        num: 5, tag: "system", title: "Stok Sinkron Antar Channel",
+        sub: "Semua channel tahu stok terkini",
+        detail: {
+          "Aktivitas": "Setelah channel re-import, stok mereka update. Tamu lain yang cari tanggal yang sama di OTA lain → lihat 'sudah terisi'. Double booking prevent.",
+          "Fitur terkait": ["Stock sync", "Double booking prevention (cross-channel)"],
+          "Catatan": "Window double booking masih ada (waktu antara booking masuk dan channel re-import). Mitigasi: synchronous export trigger + cron 15 menit + booking hold 30 menit di widget."
+        }
+      },
+      {
+        num: 6, tag: "warn", title: "Window Double Booking Tersisa",
+        sub: "~5-30 menit tergantung kombinasi",
+        detail: {
+          "Aktivitas": "Realita iCal sync: window double booking tidak bisa 0. Mitigasi layer: (1) synchronous export trigger turunkan ke ~5 menit, (2) cron 15 menit fallback, (3) widget hold 30 menit cegah race dengan OTA, (4) DB constraint cegah double insert di sistem kita.",
+          "Layer mitigasi": ["Synchronous export (~5 min)", "Cron 15 menit", "Widget hold 30 menit", "DB constraint (EXCLUDE / lock)"],
+          "Catatan": "Window 0 menit hanya bisa kalau pakai API real-time (bukan iCal). API butuh partnership OTA — fase 2. Untuk MVP, window ~5-30 menit adalah tradeoff yang diterima."
+        }
+      }
+    ]
+  }
+};
+
+const tabs = document.querySelectorAll('.tab');
+const flowTitle = document.getElementById('flowTitle');
+const flowDesc = document.getElementById('flowDesc');
+const flowEl = document.getElementById('flow');
+const detailEl = document.getElementById('detail');
+
+let currentFlow = 'setup';
+let activeNode = null;
+
+function tagClass(t) {
+  return { ota: 'tag-ota', widget: 'tag-widget', system: 'tag-system', warn: 'tag-warn' }[t] || 'tag-system';
+}
+function tagLabel(t) {
+  return { ota: 'OTA', widget: 'Widget', system: 'System', warn: 'Warning' }[t] || 'System';
+}
+
+function renderFlow(key) {
+  currentFlow = key;
+  const f = flows[key];
+  flowTitle.textContent = f.title;
+  flowDesc.textContent = f.desc;
+  flowEl.innerHTML = '';
+  activeNode = null;
+  detailEl.innerHTML = '<div class="detail-empty">Klik node di kiri untuk lihat detail</div>';
+
+  f.nodes.forEach((node, i) => {
+    if (i > 0) {
+      const arrow = document.createElement('div');
+      arrow.className = 'arrow';
+      arrow.innerHTML = '↓';
+      flowEl.appendChild(arrow);
+    }
+    const el = document.createElement('div');
+    el.className = 'node';
+    el.dataset.num = node.num;
+    el.innerHTML = `
+      <div>
+        <span class="node-num">${node.num}</span>
+        <span class="node-title">${node.title}</span>
+        <span class="node-tag ${tagClass(node.tag)}">${tagLabel(node.tag)}</span>
+      </div>
+      <div class="node-sub">${node.sub}</div>
+    `;
+    el.addEventListener('click', () => selectNode(node, el));
+    flowEl.appendChild(el);
+  });
+}
+
+function selectNode(node, el) {
+  document.querySelectorAll('.node').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+  activeNode = node;
+  const d = node.detail;
+  let html = `
+    <div class="detail-header">
+      <div class="detail-num">${node.num}</div>
+      <div class="detail-title">${node.title}</div>
+    </div>
+  `;
+  for (const [label, val] of Object.entries(d)) {
+    html += `<div class="detail-section"><div class="detail-label">${label}</div>`;
+    if (Array.isArray(val)) {
+      html += `<ul class="detail-list">`;
+      val.forEach(v => html += `<li>${v}</li>`);
+      html += `</ul>`;
+    } else {
+      const cls = (label === 'Catatan') ? 'detail-text muted' : 'detail-text';
+      html += `<div class="${cls}">${val}</div>`;
+    }
+    html += `</div>`;
+  }
+  detailEl.innerHTML = html;
+}
+
+tabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    tabs.forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    renderFlow(tab.dataset.flow);
+  });
+});
+
+renderFlow('setup');
+</script>
+</body>
+</html>
